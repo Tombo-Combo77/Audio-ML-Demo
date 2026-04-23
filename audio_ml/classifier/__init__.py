@@ -1,0 +1,3 @@
+N_CLASSES_ESC50: int = 50
+N_CLASSES_US8K: int = 10
+GRU_HIDDEN: int = 128
