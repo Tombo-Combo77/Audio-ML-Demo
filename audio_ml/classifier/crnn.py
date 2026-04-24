@@ -11,8 +11,14 @@ class _ConvBlock(nn.Module):
 
     def __init__(self, in_ch: int, out_ch: int, pool: tuple[int, int]) -> None:
         super().__init__()
+        
+        # Conv2D - 3x3 conv, no bias since followed by batch norm
+        # BatchNorm2D - normalizes activations across the batch to speed up training and improve stability
+        # ReLU - zeroes out negative values, introduces non-linearity
+        # MaxPool2D - downsample by taking max over non-overlapping windows of size `pool` (e.g., (2,2) halves the dimensions)
+
         self.net = nn.Sequential(
-            nn.Conv2d(in_ch, out_ch, kernel_size=3, padding=1, bias=False),
+            nn.Conv2d(in_ch, out_ch, kernel_size=3, padding=1, bias=False),   
             nn.BatchNorm2d(out_ch),
             nn.ReLU(inplace=True),
             nn.MaxPool2d(pool),
@@ -76,7 +82,7 @@ class CRNN(nn.Module):
         x = self.conv1(x)  # (B, 32, n_mels/2, T/2)
         x = self.conv2(x)  # (B, 64, n_mels/4, T/4)
 
-        B, C, F, T = x.shape
+        B, C, F, T = x.shape  # Batch, Channels, Frequency, Time
         x = x.permute(0, 3, 1, 2).reshape(B, T, C * F)  # (B, T, C*F)
 
         x, _ = self.gru(x)           # (B, T, gru_hidden)
